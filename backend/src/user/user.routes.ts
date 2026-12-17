@@ -11,6 +11,7 @@ import {
   sendLoginData,
   getToken,
   getId,
+  validateTokenController,
 } from "./user.controller.js";
 import { validateToken } from "./user.auth.js";
 
@@ -26,3 +27,4 @@ userRouter.get("/verify/:token", authenticateUser);
 userRouter.post("/verify/", sanitizeInput, addAndVerify);
 userRouter.post("/test/", getToken);
 userRouter.post("/auth/login", sanitizeInput, getId);
+userRouter.get("/auth/validate", validateTokenController);

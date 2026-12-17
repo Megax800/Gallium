@@ -67,7 +67,7 @@
                   <li class="date">{{ message.date }}</li>
                 }
                 @if (message.showUser) {
-                  <li class="user">{{ message.nickname }}</li>
+                  <li class="user">{{ message.nickname ?? 'Usuario eliminado' }}</li>
                 }
                 <li>
                   {{ message.body + ' ' + message.time }}

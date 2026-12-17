@@ -306,7 +306,7 @@ export class Chatroom implements OnInit {
     this.getMessages(id, 25);
     this.inputFocus();
   }
-  getuser() {
+  getUser() {
     this.userService
       .getUser()
       .pipe(
@@ -320,7 +320,8 @@ export class Chatroom implements OnInit {
       });
   }
   ngOnInit(): void {
-    this.getuser();
+    this.getUser();
+    this.webSocketService.connect();
     this.webSocketService.receiveMessage().subscribe((message) => {
       this.messages.update((arr) => [message, ...arr]);
     });

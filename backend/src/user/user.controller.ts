@@ -5,6 +5,7 @@ import {
   generateTokenFromObject,
   sendVerification,
   verifyData,
+  checkToken,
 } from "./user.auth.js";
 import { validateOrReject } from "class-validator";
 import { Chat } from "../chatroom/chatroom.entity.js";
@@ -224,6 +225,19 @@ async function authenticateUser(req: Request, res: Response) {
   }
 }
 
+async function validateTokenController(req: Request, res: Response) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
+    return res.status(401).json(false);
+  }
+  const token = authHeader.split(" ")[1];
+  if (!token) {
+    return res.status(401).json(false);
+  }
+  const valid = checkToken(token);
+  return res.status(valid ? 200 : 401).json(valid);
+}
+
 async function getToken(req: Request, res: Response) {
   const token = generateTokenFromObject(req.body);
   return res
@@ -243,4 +257,5 @@ export {
   sendLoginData,
   getToken,
   getId,
+  validateTokenController,
 };

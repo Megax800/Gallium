@@ -9,12 +9,15 @@ import { UsersIdNicknameRoom } from '../dto/usersIdNicknameRoom';
   providedIn: 'root',
 })
 export class WebSocketService {
-  socket: Socket;
+  socket!: Socket;
   messageSubject = new Subject<MessagesLastN>();
   deletedMessageSubject = new Subject<string>();
   deletedUserSubject = new Subject<UsersIdNicknameRoom>();
   room = signal('');
-  constructor() {
+  connect() {
+    if (this.socket) {
+      return;
+    }
     this.socket = io('http://localhost:3000', {
       auth: {
         token: localStorage.getItem('token'),
@@ -22,6 +25,9 @@ export class WebSocketService {
     });
     this.socket.on('connect', () => {
       console.log('connected');
+    });
+    this.socket.on('connect_error', (err) => {
+      console.error('WebSocket authentication error:', err.message);
     });
     this.socket.on('receiveMessage', (message) => {
       this.messageSubject.next(message);

@@ -64,6 +64,15 @@ async function validateToken(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+function checkToken(token: string): boolean {
+  try {
+    jwt.verify(token, secret_key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function generateTokenFromObject(objectToToken: any) {
   const token = jwt.sign({ id: objectToToken }, secret_key, {
     expiresIn: "72h",
@@ -71,4 +80,10 @@ async function generateTokenFromObject(objectToToken: any) {
   return token;
 }
 
-export { sendVerification, verifyData, validateToken, generateTokenFromObject };
+export {
+  sendVerification,
+  verifyData,
+  validateToken,
+  generateTokenFromObject,
+  checkToken,
+};

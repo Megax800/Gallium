@@ -19,6 +19,9 @@ export class User {
       email: email,
     });
   }
+  validateToken() {
+    return this.http.get<boolean>(`http://localhost:3000/api/user/auth/validate`);
+  }
   signup(nickname: string, firstname: string, lastname: string, email: string, passwd: string) {
     return this.http.post<string>('http://localhost:3000/api/user/verify', {
       nickname: nickname,

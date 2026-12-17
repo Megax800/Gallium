@@ -3,6 +3,7 @@ import express from "express";
 import Aedes from "aedes";
 import net from "net";
 import cors from "cors";
+import jwt from "jsonwebtoken";
 import "dotenv/config";
 import { Server } from "socket.io";
 import { chatroomRouter } from "./chatroom/chatroom.routes.js";
@@ -20,6 +21,7 @@ const io = new Server(server, {
 });
 const port = process.env.HTTP_PORT;
 const mqttPort = process.env.MQTT_PORT; // Standard MQTT port
+const secret_key = `${process.env.JWT_KEY}`;
 
 await initORM();
 const orm = await getORM();
@@ -58,14 +60,21 @@ aedes.on("publish", function (packet, client) {
 });
 
 io.use((socket: any, next) => {
-  const userId = socket.handshake.auth.token;
-
-  socket.userId = userId;
-  next();
+  const token = socket.handshake.auth.token;
+  if (!token) {
+    return next(new Error("Authentication error"));
+  }
+  try {
+    const user = jwt.verify(token, secret_key);
+    socket.user = user;
+    next();
+  } catch {
+    next(new Error("Authentication error"));
+  }
 });
 
 io.on("connection", (socket: any) => {
-  console.log("a user connected", socket.userId);
+  console.log("a user connected", socket.user);
   socket.on("sendMessage", (message: any, room: string) => {
     socket.to(room).emit("receiveMessage", message);
   });
