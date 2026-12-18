@@ -20,8 +20,8 @@ export class Chat extends BaseEntity {
     owner: true,
   })
   users = new Collection<User>(this);
-  @ManyToOne(() => User, { nullable: true })
-  admin!: User;
+  @ManyToOne(() => User, { nullable: true, cascade: [Cascade.ALL] })
+  admin!: Rel<User>;
   @Property({ type: "string", nullable: true })
   @IsEmpty()
   chatname?: string;
